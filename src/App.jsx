@@ -1,44 +1,60 @@
-import { useState } from "react";
+import React, { useState } from "react";
+
+const grades = Array.from({ length: 12 }, (_, index) => String(index + 1));
 
 function App() {
+  const [name, setName] = useState("");
+  const [age, setAge] = useState("");
+  const [grade, setGrade] = useState("");
   const [students, setStudents] = useState([]);
+  const [nextStudentId, setNextStudentId] = useState(0);
+
+  function clearForm() {
+    setName("");
+    setAge("");
+    setGrade("");
+  }
 
   function handleSubmit(event) {
     event.preventDefault();
 
-    const formData = new FormData(event.currentTarget);
-    const student = {
-      name: formData.get("name").trim(),
-      age: formData.get("age"),
-      grade: formData.get("grade").trim(),
-    };
+    setStudents((currentStudents) => [
+      ...currentStudents,
+      { id: nextStudentId, name: name.trim(), age, grade },
+    ]);
+    setNextStudentId((id) => id + 1);
+    clearForm();
+  }
 
-    setStudents((currentStudents) => [...currentStudents, student]);
-    event.currentTarget.reset();
-    event.currentTarget.elements.name.focus();
+  function removeStudent(id) {
+    setStudents((currentStudents) =>
+      currentStudents.filter((student) => student.id !== id),
+    );
   }
 
   return (
     <main className="page">
       <section className="student-card" aria-labelledby="page-title">
         <header className="page-header">
-          <span className="eyebrow">STUDENT RECORDS</span>
-          <h1 id="page-title">Student Entry</h1>
-          <p>Add a student to your class list.</p>
+          <h1 id="page-title">Student Entry Form</h1>
+          <p>Add students and review the list below.</p>
         </header>
 
         <form className="student-form" onSubmit={handleSubmit}>
-          <label htmlFor="student-name">Name</label>
-          <input
-            id="student-name"
-            name="name"
-            type="text"
-            placeholder="Enter student name"
-            autoComplete="name"
-            required
-          />
-
           <div className="field-row">
+            <div className="field">
+              <label htmlFor="student-name">Name</label>
+              <input
+                id="student-name"
+                name="name"
+                type="text"
+                placeholder="e.g. MS Dhoni"
+                autoComplete="name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                required
+              />
+            </div>
             <div className="field">
               <label htmlFor="student-age">Age</label>
               <input
@@ -46,54 +62,65 @@ function App() {
                 name="age"
                 type="number"
                 min="1"
-                placeholder="Enter age"
+                placeholder="e.g. 14"
+                value={age}
+                onChange={(event) => setAge(event.target.value)}
                 required
               />
             </div>
             <div className="field">
               <label htmlFor="student-grade">Grade</label>
-              <input
+              <select
                 id="student-grade"
                 name="grade"
-                type="text"
-                placeholder="Enter grade"
+                value={grade}
+                onChange={(event) => setGrade(event.target.value)}
                 required
-              />
+              >
+                <option value="" disabled>
+                  Select grade
+                </option>
+                {grades.map((gradeOption) => (
+                  <option key={gradeOption} value={gradeOption}>
+                    {gradeOption}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
-          <button type="submit">Add Student</button>
+          <div className="form-actions">
+            <button type="submit">Add Student</button>
+            <button className="clear-button" type="button" onClick={clearForm}>
+              Clear
+            </button>
+          </div>
         </form>
 
-        <section className="student-list" aria-labelledby="students-title">
-          <div className="list-heading">
-            <h2 id="students-title">Students</h2>
-            <span className="student-count">{students.length}</span>
-          </div>
-
+        <section className="student-list" aria-label="Student list">
           {students.length === 0 ? (
             <p className="empty-state">No students added yet.</p>
           ) : (
             <ul>
-              {students.map((student, index) => (
-                <li className="student-item" key={`${student.name}-${index}`}>
-                  <span className="student-avatar" aria-hidden="true">
-                    {student.name.charAt(0).toUpperCase()}
-                  </span>
-                  <span className="student-info">
-                    <strong>{student.name}</strong>
-                    <span>
-                      Age {student.age} <span aria-hidden="true">·</span> Grade{" "}
-                      {student.grade}
-                    </span>
-                  </span>
+              {students.map((student) => (
+                <li className="student-item" key={student.id}>
+                  <span>{student.name}</span>
+                  <span>{student.age}</span>
+                  <span>{student.grade}</span>
+                  <button
+                    className="remove-button"
+                    type="button"
+                    onClick={() => removeStudent(student.id)}
+                    aria-label={`Remove ${student.name}`}
+                  >
+                    Remove
+                  </button>
                 </li>
               ))}
             </ul>
           )}
         </section>
       </section>
-      <footer>Manage your classroom, one student at a time.</footer>
     </main>
   );
 }

@@ -4,10 +4,98 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f5f7fb" />
-    <title>Student Entry</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <title>Student Entry Form</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="page">
+        <section class="student-card">
+          <header class="page-header">
+            <h1>Student Entry Form</h1>
+            <p>Add students and review the list below.</p>
+          </header>
+          <form class="student-form">
+            <div class="field-row">
+              <div class="field">
+                <label for="student-name">Name</label>
+                <input id="student-name" name="name" placeholder="e.g. MS Dhoni" required />
+              </div>
+              <div class="field">
+                <label for="student-age">Age</label>
+                <input id="student-age" name="age" type="number" min="1" placeholder="e.g. 14" required />
+              </div>
+              <div class="field">
+                <label for="student-grade">Grade</label>
+                <select id="student-grade" name="grade" required>
+                  <option value="" selected disabled>Select grade</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                  <option value="8">8</option>
+                  <option value="9">9</option>
+                  <option value="10">10</option>
+                  <option value="11">11</option>
+                  <option value="12">12</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit">Add Student</button>
+              <button class="clear-button" type="reset">Clear</button>
+            </div>
+          </form>
+          <section class="student-list" aria-label="Student list">
+            <p class="empty-state">No students added yet.</p>
+            <ul hidden></ul>
+          </section>
+        </section>
+      </main>
+    </div>
+    <script>
+      (() => {
+        const root = document.getElementById("root");
+        const form = root.querySelector(".student-form");
+        const emptyState = root.querySelector(".empty-state");
+        const list = root.querySelector(".student-list ul");
+        let nextId = 0;
+
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const values = new FormData(form);
+          const row = document.createElement("li");
+          row.className = "student-item";
+          row.dataset.studentId = String(nextId++);
+
+          ["name", "age", "grade"].forEach((key) => {
+            const value = document.createElement("span");
+            value.textContent = values.get(key);
+            row.append(value);
+          });
+
+          const remove = document.createElement("button");
+          remove.className = "remove-button";
+          remove.type = "button";
+          remove.textContent = "Remove";
+          remove.addEventListener("click", () => {
+            row.remove();
+            if (list.childElementCount === 0) {
+              list.hidden = true;
+              emptyState.hidden = false;
+            }
+          });
+          row.append(remove);
+          list.append(row);
+          list.hidden = false;
+          emptyState.hidden = true;
+          form.reset();
+        });
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
