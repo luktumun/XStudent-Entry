@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-const grades = Array.from({ length: 12 }, (_, index) => `Class ${index + 1}`);
+const grades = Array.from({ length: 12 }, (_, index) => String(index + 1));
 
 function App() {
   const [name, setName] = useState("");
@@ -106,7 +106,7 @@ function App() {
                 <li className="student-item" key={student.id}>
                   <span>{student.name}</span>
                   <span>{student.age}</span>
-                  <span>{student.grade}</span>
+                  <span>Class {student.grade}</span>
                   <button
                     className="remove-button"
                     type="button"
