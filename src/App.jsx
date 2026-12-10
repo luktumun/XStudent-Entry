@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-const grades = Array.from({ length: 12 }, (_, index) => String(index + 1));
+const grades = Array.from({ length: 12 }, (_, index) => `Class ${index + 1}`);
 
 function App() {
   const [name, setName] = useState("");
